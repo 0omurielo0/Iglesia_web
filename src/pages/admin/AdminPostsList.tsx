@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,9 @@ interface Post {
 const AdminPostsList = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const navigate = useNavigate();
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -33,6 +37,9 @@ const AdminPostsList = () => {
 
     if (error) {
       console.error("Error cargando publicaciones:", error);
+      alert("Error cargando publicaciones");
+      setLoading(false);
+      return;
     }
 
     if (data) {
@@ -43,7 +50,7 @@ const AdminPostsList = () => {
         published_at: post.published_at,
         ministries: post.ministries
           ? { name: post.ministries.name }
-          : null
+          : null,
       }));
 
       setPosts(formattedPosts);
@@ -56,17 +63,23 @@ const AdminPostsList = () => {
     const confirmDelete = confirm("¿Eliminar esta publicación?");
     if (!confirmDelete) return;
 
+    setDeletingId(id);
+
     const { error } = await supabase
       .from("posts")
       .delete()
       .eq("id", id);
 
+    setDeletingId(null);
+
     if (error) {
       alert("Error al eliminar");
       console.error(error);
-    } else {
-      fetchPosts();
+      return;
     }
+
+    // 🔥 actualizar lista sin recargar todo
+    setPosts((prev) => prev.filter((post) => post.id !== id));
   };
 
   useEffect(() => {
@@ -81,9 +94,7 @@ const AdminPostsList = () => {
             Administrar Publicaciones
           </h1>
 
-          <Button
-            onClick={() => (window.location.href = "/admin/posts")}
-          >
+          <Button onClick={() => navigate("/admin/posts/create")}>
             Nueva Publicación
           </Button>
         </div>
@@ -116,9 +127,7 @@ const AdminPostsList = () => {
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
-                    onClick={() =>
-                      (window.location.href = `/admin/edit/${post.id}`)
-                    }
+                    onClick={() => navigate(`/admin/edit/${post.id}`)}
                   >
                     Editar
                   </Button>
@@ -126,8 +135,9 @@ const AdminPostsList = () => {
                   <Button
                     variant="destructive"
                     onClick={() => deletePost(post.id)}
+                    disabled={deletingId === post.id}
                   >
-                    Eliminar
+                    {deletingId === post.id ? "Eliminando..." : "Eliminar"}
                   </Button>
                 </div>
               </div>

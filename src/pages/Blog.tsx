@@ -15,7 +15,7 @@ const stagger = {
 };
 
 const Blog = () => {
-  const { data, isLoading, error } = useQuery({
+  const { data: posts = [], isLoading, error } = useQuery({
     queryKey: ["all-posts"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -36,12 +36,9 @@ const Blog = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-
       return data ?? [];
     },
   });
-
-  const posts = data ?? [];
 
   if (error) {
     return (
@@ -55,7 +52,7 @@ const Blog = () => {
 
   return (
     <Layout>
-      {/* Hero */}
+      {/* HERO */}
       <section className="py-24 sm:py-32 bg-primary text-primary-foreground">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <motion.div initial="hidden" animate="visible" variants={stagger}>
@@ -66,7 +63,10 @@ const Blog = () => {
               Novedades
             </motion.p>
 
-            <motion.h1 variants={fadeUp} className="text-5xl sm:text-7xl font-bold">
+            <motion.h1
+              variants={fadeUp}
+              className="text-5xl sm:text-7xl font-bold"
+            >
               Blog
             </motion.h1>
 
@@ -80,13 +80,18 @@ const Blog = () => {
         </div>
       </section>
 
-      {/* Posts */}
+      {/* LISTA DE POSTS */}
       <section className="py-24 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          {/* LOADING */}
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-80 bg-muted animate-pulse rounded-lg" />
+                <div
+                  key={i}
+                  className="h-80 bg-muted animate-pulse rounded-lg"
+                />
               ))}
             </div>
           ) : posts.length > 0 ? (
@@ -97,10 +102,12 @@ const Blog = () => {
               variants={stagger}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
-              {posts.map((post: any) => (
+              {posts.map((post) => (
                 <motion.div key={post.id} variants={fadeUp}>
                   <Link to={`/blog/${post.slug}`} className="block h-full">
                     <Card className="overflow-hidden group hover:shadow-lg transition-shadow h-full">
+                      
+                      {/* IMAGEN */}
                       <div className="h-52 bg-muted overflow-hidden">
                         {post.image_url ? (
                           <img
@@ -110,18 +117,21 @@ const Blog = () => {
                           />
                         ) : (
                           <div className="flex items-center justify-center h-full text-muted-foreground/40 text-sm font-sans">
-                            Imagen
+                            Sin imagen
                           </div>
                         )}
                       </div>
 
                       <CardContent className="p-6">
+                        
+                        {/* MINISTERIO */}
                         {post.ministries?.name && (
                           <span className="text-xs font-medium bg-muted px-2 py-1 rounded font-sans">
                             {post.ministries.name}
                           </span>
                         )}
 
+                        {/* FECHA */}
                         <p className="text-xs text-muted-foreground mt-2 mb-2 font-sans">
                           {new Date(post.created_at).toLocaleDateString("es-ES", {
                             day: "numeric",
@@ -130,10 +140,12 @@ const Blog = () => {
                           })}
                         </p>
 
+                        {/* TÍTULO */}
                         <h3 className="text-lg font-semibold mb-2 group-hover:underline">
                           {post.title}
                         </h3>
 
+                        {/* EXTRACTO */}
                         {post.excerpt && (
                           <p className="text-sm text-muted-foreground font-sans">
                             {post.excerpt}
@@ -155,6 +167,7 @@ const Blog = () => {
               </p>
             </div>
           )}
+
         </div>
       </section>
     </Layout>

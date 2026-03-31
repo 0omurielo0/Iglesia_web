@@ -13,9 +13,12 @@ const AdminEditPost = () => {
   const [content, setContent] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [published, setPublished] = useState(false);
+
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const fetchPost = async () => {
+    setLoading(true);
 
     const { data, error } = await supabase
       .from("posts")
@@ -23,23 +26,30 @@ const AdminEditPost = () => {
       .eq("id", id)
       .single();
 
-    if (error) {
+    if (error || !data) {
       console.error(error);
       alert("Error cargando publicación");
+      navigate("/admin/postslist");
       return;
     }
 
-    if (data) {
-      setTitle(data.title || "");
-      setContent(data.content || "");
-      setExcerpt(data.excerpt || "");
-      setPublished(data.published || false);
-    }
+    setTitle(data.title || "");
+    setContent(data.content || "");
+    setExcerpt(data.excerpt || "");
+    setPublished(data.published || false);
 
     setLoading(false);
   };
 
   const updatePost = async () => {
+      console.log("URL:", import.meta.env.VITE_SUPABASE_URL); // 👈 AQUÍ
+
+    if (!title.trim() || !content.trim()) {
+      alert("Título y contenido son obligatorios");
+      return;
+    }
+
+    setSaving(true);
 
     const { error } = await supabase
       .from("posts")
@@ -52,6 +62,8 @@ const AdminEditPost = () => {
       })
       .eq("id", id);
 
+    setSaving(false);
+
     if (error) {
       console.error(error);
       alert("Error actualizando publicación");
@@ -63,8 +75,8 @@ const AdminEditPost = () => {
   };
 
   useEffect(() => {
-    fetchPost();
-  }, []);
+    if (id) fetchPost();
+  }, [id]);
 
   if (loading) {
     return (
@@ -117,8 +129,8 @@ const AdminEditPost = () => {
             Publicar
           </label>
 
-          <Button onClick={updatePost}>
-            Guardar Cambios
+          <Button onClick={updatePost} disabled={saving}>
+            {saving ? "Guardando..." : "Guardar Cambios"}
           </Button>
 
         </div>
