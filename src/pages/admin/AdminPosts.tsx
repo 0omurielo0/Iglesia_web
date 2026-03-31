@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+interface Ministry {
+  id: number;
+  name: string;
+}
+
 const AdminPosts = () => {
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
@@ -14,11 +19,26 @@ const AdminPosts = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from("ministries")
-      .select("id, name")
-      .then(({ data }) => setMinistries(data || []));
+    const fetchMinistries = async () => {
+      const { data, error } = await supabase
+        .from("ministries")
+        .select("id, name");
+
+      if (!error && data) {
+        setMinistries(data);
+      }
+    };
+
+    fetchMinistries();
   }, []);
+
+  const generateSlug = (text: string) => {
+    return text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-");
+  };
 
   const handleSubmit = async () => {
     if (!title || !content || !ministryId) {
@@ -28,13 +48,20 @@ const AdminPosts = () => {
 
     setLoading(true);
 
-    const { error } = await supabase.from("posts").insert({
-      title,
-      excerpt,
-      content,
-      ministry_id: ministryId,
-      published: true,
-    });
+    const slug = generateSlug(title);
+
+    const { error } = await supabase.from("posts").insert([
+  {
+    title,
+    slug,
+    excerpt,
+    content,
+    ministry_id: Number(ministryId),
+    published: true,
+    published_at: new Date().toISOString(),
+    author: "admin",
+  } as any,
+]);
 
     setLoading(false);
 
@@ -42,7 +69,8 @@ const AdminPosts = () => {
       alert("Error al crear publicación");
       console.error(error);
     } else {
-      alert("Publicación creada");
+      alert("Publicación creada correctamente");
+
       setTitle("");
       setExcerpt("");
       setContent("");
@@ -80,6 +108,7 @@ const AdminPosts = () => {
           onChange={(e) => setMinistryId(e.target.value)}
         >
           <option value="">Selecciona un ministerio</option>
+
           {ministries.map((m) => (
             <option key={m.id} value={m.id}>
               {m.name}

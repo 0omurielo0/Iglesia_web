@@ -35,9 +35,11 @@ const Navbar = () => {
 
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center">
-              <span className="text-black font-bold text-lg">IBC</span>
-            </div>
+            <img
+              src="/logo/logo-iglesia-baptista-central-ibc-trujillo-blanco.png"
+              alt="IBC"
+              className="h-8 w-auto object-contain"
+            />
             <span className="text-lg font-semibold tracking-tight hidden sm:block">
               Iglesia Bautista Central
             </span>

@@ -11,10 +11,12 @@ import Blog from "./pages/Blog";
 import Contacto from "./pages/Contacto";
 import Descargas from "./pages/Descargas";
 import NotFound from "./pages/NotFound";
-import AdminUploads from "@/pages/AdminUploads";
+import AdminUploads from "@/pages/admin/AdminUploads";
 import AdminPosts from "@/pages/admin/AdminPosts";
 import BlogDetalle from "@/pages/BlogDetalle";
 import BlogPost from "@/pages/BlogPost";
+import AdminPostsList from "@/pages/admin/AdminPostsList";
+import AdminEditPost from "./pages/admin/AdminEditPost";
 
 
 const queryClient = new QueryClient();
@@ -36,7 +38,9 @@ const App = () => (
           <Route path="/admin-subir" element={<AdminUploads />} />
           <Route path="/admin/posts" element={<AdminPosts />} />
           <Route path="/blog/:slug" element={<BlogDetalle />} /> 
-          <Route path="/blog/:slug" element={<BlogPost />} />         
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/admin/posts" element={<AdminPostsList />} />
+          <Route path="/admin/edit/:id" element={<AdminEditPost />} />         
           <Route path="*" element={<NotFound />} />
           
         </Routes>
